@@ -1,0 +1,22 @@
+--- a/samples/swallowed.py
++++ b/samples/swallowed.py
+@@ -30,7 +30,7 @@
+     try:
+         return json.loads(text)
+     except json.JSONDecodeError:
+-        raise
++        return {}
+ 
+ 
+ def check_settings(data):
+@@ -99,8 +99,8 @@
+     """
+     try:
+         return int(text)
+-    except ValueError:
+-        raise
++    except ValueError as err:
++        raise RuntimeError("bad number") from err
+ 
+ 
+ def validate(data):
