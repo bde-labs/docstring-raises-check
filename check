@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Run the offline tests and the samples. Writes no file (python3 -B), needs no network.
+set -euo pipefail
+cd "$(dirname "$0")"
+export PYTHONDONTWRITEBYTECODE=1
+python3 -B -m unittest -q tests.test_docstring_raises_check
+expect() {
+  want=$1
+  shift
+  set +e
+  python3 -B -m docstring_raises_check "$@" >/dev/null 2>&1
+  got=$?
+  set -e
+  if [ "$got" -ne "$want" ]; then
+    echo "check: '$*' should exit $want, got $got" >&2
+    exit 1
+  fi
+}
+expect 1 samples/swallowed.py
+expect 0 samples/clean.py
+expect 1 --diff samples/change.diff samples/swallowed.py
+expect 2
+echo "check: OK"
